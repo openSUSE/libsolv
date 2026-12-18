@@ -1,4 +1,15 @@
 -------------------------------------------------------------------
+Fri Dec 18 15:37:48 CET 2026 - Michael Schroeder <mls@suse.de>
+
+- fix a potential double-fclose in repo_add_apk_repo()
+  [bsc#1294538] [CVE-2026-144844]
+- fix schema buffer being one Id too small in some cases when
+  writing a solv file [bsc#1296146] [CVE-2026-144845]
+- support trailing underscores for the version in conda
+- support the base_url element in conda repodata
+- bump version to 0.7.42
+
+-------------------------------------------------------------------
 Fri Oct 23 16:00:09 CEST 2026 - Michael Schroeder <mls@suse.de>
 
 - improved speed of repo_add_solv, should now be more that 20%

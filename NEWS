@@ -1,6 +1,16 @@
 
 This file contains the major changes between libsolv versions:
 
+Version 0.7.42
+- selected bug fixes:
+  * fix a potential double-fclose in repo_add_apk_repo()
+    (CVE-2026-144844)
+  * fix schema buffer being one Id too small in some cases when
+    writing a solv file (CVE-2026-144845)
+- new features:
+  * support trailing underscores for the version in conda
+  * support the base_url element in conda repodata
+
 Version 0.7.41
 - selected bug fixes:
   * improved speed of repo_add_solv, should now be more that 20%
