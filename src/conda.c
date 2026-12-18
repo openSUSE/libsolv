@@ -82,6 +82,7 @@ solv_vercmp_conda(const char *s1, const char *q1, const char *s2, const char *q2
 	  break;
     }
   /* openssl-like versions: 1.0.1dev < 1.0.1_ < 1.0.1a < 1.0.1 */
+  /* See https://github.com/conda/conda/commit/dfb566bae5a9d49f5946e5c8972071a62742bbe8 */
   if (keeptrailing && q1 > s1 && (q1[-1] == '_' || q1[-1] == '-'))
     t1 = q1 - 1;
   if (keeptrailing && !startswith && q2 > s2 && (q2[-1] == '_' || q2[-1] == '-'))
@@ -170,7 +171,7 @@ solv_vercmp_conda(const char *s1, const char *q1, const char *s2, const char *q2
 		return 1;
 	      /* compare strings */
 	      r = s2p - s2 > s1p - s1 ? s1p - s1 : s2p - s2;
-	      if (r && t1 && t2 && s1p == q1 && s2p == q2 && s1p - s1 == s2p - s2)
+	      if (r && s1 + r - 1 == t1 && s2 + r - 1 == t2)
 		r--;		/* a trailing '-' is the same as '_' */
 	      if (r)
 	        r = strncasecmp(s1, s2, r);
