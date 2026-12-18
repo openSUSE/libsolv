@@ -275,7 +275,7 @@ pgpsig_makesigdata(struct pgpsig *sig, unsigned char *p, int l, unsigned char *p
   const unsigned char *cs;
   int csl;
 
-  if (!h || sig->mpioff < 2 || l <= sig->mpioff)
+  if (l < 1 || !h || sig->mpioff < 2 || l <= sig->mpioff)
     return;
   if (p[0] != 3 && p[0] != 4 && p[0] != 5)
     return;	/* unsupported signature version */
@@ -402,6 +402,8 @@ pgpsig_init(struct pgpsig *sig, unsigned char *p, int l)
 {
   memset(sig, 0, sizeof(*sig));
   sig->type = -1;
+  if (l <= 1)
+    return;
   if (p[0] == 3)
     {
       /* printf("V3 signature packet\n"); */
@@ -618,7 +620,7 @@ parsepubkey(Solvable *s, Repodata *data, unsigned char *p, int pl, int flags)
 	    insubkey = 1;
 	  pubdata = 0;
 	  pubdatal = 0;
-	  if (p[0] == 3 && l >= 10)
+	  if (l >= 10 && p[0] == 3)
 	    {
 	      unsigned int ex;
 	      Chksum *h;
@@ -659,7 +661,7 @@ parsepubkey(Solvable *s, Repodata *data, unsigned char *p, int pl, int flags)
 		  pubdatal = l - 7;
 		}
 	    }
-	  else if (p[0] == 4 && l >= 6)
+	  else if (l >= 6 && p[0] == 4)
 	    {
 	      Chksum *h;
 	      unsigned char hdr[3];
@@ -681,7 +683,7 @@ parsepubkey(Solvable *s, Repodata *data, unsigned char *p, int pl, int flags)
 	      pubdata = p + 5;
 	      pubdatal = l - 5;
 	    }
-	  else if (p[0] == 5 && l >= 6)
+	  else if (l >= 6 && p[0] == 5)
 	    {
 	      Chksum *h;
 	      unsigned char hdr[5];
@@ -701,7 +703,7 @@ parsepubkey(Solvable *s, Repodata *data, unsigned char *p, int pl, int flags)
 	      solv_chksum_free(h, fp);
 	      solv_bin2hex(fp, 32, fpx);
 	      repodata_set_str(data, s - pool->solvables, PUBKEY_FINGERPRINT, fpx);
-	      memcpy(keyid, fp + (32 - 8), 8);	/* keyid is last 64 bits of fingerprint */
+	      memcpy(keyid, fp, 8);	/* keyid is first 64 bits of fingerprint */
 	      pubdata = p + 5;
 	      pubdatal = l - 5;
 	    }
