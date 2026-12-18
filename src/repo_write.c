@@ -661,11 +661,11 @@ collect_needed_cb(void *vcbdata, Solvable *s, Repodata *data, Repokey *key, KeyV
 	      sp--;
 	    if (sp[-2] >= 0)
 	      cbdata->subschemata[sp[-2]] = repodata_schema2id(cbdata->target, sp, 1);
-	    cbdata->sp = sp - 2;
+	    cbdata->sp = sp - 2;	/* reset back to before the array */
 	  }
 	if (kv->eof != 2)
 	  {
-	    /* start new schema */
+	    /* start new schema, put (subschemaid, 0) at the front of the sp array  */
 	    if (kv->entry == 0 || key->type == REPOKEY_TYPE_FLEXARRAY)
 	      {
 		cbdata->subschemata = solv_extend(cbdata->subschemata, cbdata->nsubschemata, 1, sizeof(Id), SCHEMATA_BLOCK);
@@ -1560,7 +1560,8 @@ for (i = 1; i < target.nkeys; i++)
   needid[0].map = reloff;	/* remember size in case we need to grow */
 
   cbdata.needid = needid;
-  cbdata.schema = solv_calloc(target.nkeys + 2, sizeof(Id));
+  /* first 2: heading and trailing zero, second 2: subarray start marker */
+  cbdata.schema = solv_calloc(target.nkeys + 2 + 2, sizeof(Id));
 
   /* create main schema */
   cbdata.sp = cbdata.schema + 1;
