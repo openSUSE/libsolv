@@ -323,7 +323,8 @@ add_apkv3_idx(Repo *repo, Repodata *data, FILE *fp, int flags, int adbchar)
   if (!(cfp = open_apkv3(repo->pool, -1, fp, (flags & APK_ADD_INSTALLED_DB ? "installed database" : "package index"), adbchar)))
     return -1;
   r = apkv3_add_idx(repo, data, cfp, flags);
-  fclose(cfp);
+  if (cfp != fp)
+    fclose(cfp);
   return r;
 }
 
