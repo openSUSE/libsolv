@@ -213,6 +213,9 @@ static const char *features[] = {
 #if ENABLE_TESTCASE_HELIXREPO
   "testcase_helixrepo",
 #endif
+#ifdef ENABLE_CONDA
+  "conda",
+#endif
   0
 };
 

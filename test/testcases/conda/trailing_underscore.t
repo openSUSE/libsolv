@@ -1,3 +1,5 @@
+feature conda
+
 # a trailing '_' (or '-') is kept as part of the last version segment,
 # so openssl-like versions sort right: 1.0.1dev < 1.0.1_ < 1.0.1a < 1.0.1
 repo system 0 empty
