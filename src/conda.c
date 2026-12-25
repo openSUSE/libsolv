@@ -228,11 +228,9 @@ pool_evrcmp_conda_int(const char *evr1, const char *evr1e, const char *evr2, con
     return r;
   if ((!r2 && startswith) || (!r1 && !r2))
     return 0;
-  if (!r1 && r2)
-    return -1;
-  if (r1 && !r2)
-    return 1;
-  return solv_vercmp_conda(r1 + 1, s1, r2 + 1, s2, startswith, 0);
+  /* a missing local version compares like "0" */
+  return solv_vercmp_conda(r1 ? r1 + 1 : zero, r1 ? s1 : zero + 1,
+                           r2 ? r2 + 1 : zero, r2 ? s2 : zero + 1, startswith, 0);
 }
 
 int
