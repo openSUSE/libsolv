@@ -18,6 +18,9 @@
 #include "chksum.h"
 #include "solv_xmlparser.h"
 #include "repo_mdk.h"
+#ifdef ENABLE_COMPLEX_DEPS
+#include "pool_parserpmrichdep.h"
+#endif
 
 static Offset
 parse_deps(Solvable *s, char *bp, Id marker)
@@ -71,6 +74,20 @@ parse_deps(Solvable *s, char *bp, Id marker)
 	  hadpre = 1;
 	  ebp -= 3;
 	}
+#ifdef ENABLE_COMPLEX_DEPS
+      /* Boolean dependencies have a grammar of their own, and libsolv
+	 ships the parser.  An unparseable one keeps the plain string
+	 id: unsatisfiable, exactly as before this branch existed. */
+      id = 0;
+      if (!evr && *bp == '(')
+	{
+	  char save = *ebp;
+	  *ebp = 0;
+	  id = pool_parserpmrichdep(pool, bp);
+	  *ebp = save;
+	}
+      if (!id)
+#endif
       id = pool_strn2id(pool, bp, ebp - bp, 1);
       if (evr)
 	id = pool_rel2id(pool, id, evr, flags, 1);
