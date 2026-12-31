@@ -448,7 +448,7 @@ static ssize_t zstdread(void *cookie, char *buf, size_t len)
 {
   ZSTDFILE *zstdfile = cookie;
   int eof = 0;
-  size_t ret = 0;
+  size_t ret = 0, oldpos;
   if (!zstdfile || zstdfile->encoding)
     return -1;
   if (zstdfile->eof)
@@ -465,6 +465,7 @@ static ssize_t zstdread(void *cookie, char *buf, size_t len)
 	  if (!zstdfile->in.size)
 	    eof = 1;
 	}
+      oldpos = zstdfile->out.pos;
       if (ret || !eof)
         ret = ZSTD_decompressStream(zstdfile->dstream, &zstdfile->out, &zstdfile->in);
       if (ret == 0 && eof)
@@ -476,6 +477,8 @@ static ssize_t zstdread(void *cookie, char *buf, size_t len)
 	return -1;
       if (zstdfile->out.pos == len)
 	return len;
+      if (eof && zstdfile->out.pos == oldpos)
+	return -1;	/* truncated file */
     }
 }
 
