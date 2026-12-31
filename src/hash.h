@@ -69,7 +69,10 @@ strhash_cont(const char *str, Hashval r)
 static inline Hashval
 relhash(Id name, Id evr, int flags)
 {
-  return name + 7 * evr + 13 * flags;
+  /* ids are small and dense, so spread them with big odd multipliers
+   * (the 32 bit primes used by xxHash) */
+  const Hashval mname = 0x9E3779B1u, mevr = 0x85EBCA77u, mflags = 0xC2B2AE3Du;
+  return (Hashval)name * mname + (Hashval)evr * mevr + (Hashval)flags * mflags;
 }
 
 
