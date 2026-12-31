@@ -351,6 +351,7 @@ data_read_rel_idarray(unsigned char *dp, Id **storep, Id *map, int max, Repodata
 
 #define INCORE_ADD_CHUNK 8192
 #define DATA_READ_CHUNK 8192
+#define DATA_READ_CHUNK_MAX (1024 * 1024)
 
 static void
 incore_add_id(Repodata *data, Id sx)
@@ -740,7 +741,7 @@ repo_add_solv(Repo *repo, FILE *fp, int flags)
   Id *schemata, key, *keyp;
   int nentries;
   int have_incoredata;
-  int maxsize, allsize;
+  int maxsize, allsize, readchunk;
   unsigned char *buf, *bufend, *dp, *dps;
   Id stack[3 * 5];
   int keydepth;
@@ -1162,13 +1163,21 @@ repo_add_solv(Repo *repo, FILE *fp, int flags)
   if (maxsize > allsize)
     maxsize = allsize;
 
-  buf = solv_calloc(maxsize + DATA_READ_CHUNK + 4, 1);	/* 4 extra bytes to detect overflows */
+  /* use bigger reads for big entries, as every read may have to move
+   * up to maxsize bytes to the start of the buffer */
+  readchunk = maxsize;
+  if (readchunk < DATA_READ_CHUNK)
+    readchunk = DATA_READ_CHUNK;
+  if (readchunk > DATA_READ_CHUNK_MAX)
+    readchunk = DATA_READ_CHUNK_MAX;
+
+  buf = solv_calloc((size_t)maxsize + readchunk + 4, 1);	/* 4 extra bytes to detect overflows */
   bufend = buf;
   dp = buf;
 
   l = maxsize;
-  if (l < DATA_READ_CHUNK)
-    l = DATA_READ_CHUNK;
+  if (l < readchunk)
+    l = readchunk;
   if (l > allsize)
     l = allsize;
   if (!l || fread(buf, l, 1, data.fp) != 1)
@@ -1216,8 +1225,8 @@ repo_add_solv(Repo *repo, FILE *fp, int flags)
 	      if (left)
 		memmove(buf, dp, left);
 	      l = maxsize - left;
-	      if (l < DATA_READ_CHUNK)
-		l = DATA_READ_CHUNK;
+	      if (l < readchunk)
+		l = readchunk;
 	      if (l > allsize)
 		l = allsize;
 	      if (l && fread(buf + left, l, 1, data.fp) != 1)
