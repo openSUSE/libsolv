@@ -35,7 +35,8 @@ solv_vercmp_deb(const char *s1, const char *q1, const char *s2, const char *q2)
     {
       c1 = s1 < q1 ? *(const unsigned char *)s1++ : 0;
       c2 = s2 < q2 ? *(const unsigned char *)s2++ : 0;
-      if ((c1 >= '0' && c1 <= '9') && (c2 >= '0' && c2 <= '9'))
+      /* a missing number counts as 0, so "1.0a" is equal to "1.0a0" */
+      if ((c1 || c2) && (!c1 || (c1 >= '0' && c1 <= '9')) && (!c2 || (c2 >= '0' && c2 <= '9')))
 	{
 	  while (c1 == '0')
             c1 = s1 < q1 ? *(const unsigned char *)s1++ : 0;
